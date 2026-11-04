@@ -10,7 +10,7 @@ const sushi=[
 {emoji:'🌶️',name:'Spicy Salmon',points:125}
 ];
 
-let score=0,level=1,combo=0,time=60,playing=false,paused=false,target=null,found=JSON.parse(localStorage.getItem('eatstimeFound')||'[]'),best=Number(localStorage.getItem('eatstimeBest')||0),timerInt=null,soundOn=true,correctCount=0,maxCombo=0,difficulty='normal';
+let score=0,level=1,combo=0,time=60,playing=false,paused=false,target=null,found=JSON.parse(localStorage.getItem('eatstimeFound')||'[]'),best=Number(localStorage.getItem('eatstimeBest')||0),timerInt=null,soundOn=true,correctCount=0,maxCombo=0,difficulty='normal',powerUp=null,scoreHistory=JSON.parse(localStorage.getItem('eatstimeHistory')||'[]');
 const $=s=>document.querySelector(s);
 
 // Simple sound using Web Audio
@@ -46,7 +46,7 @@ function update(){
  renderAchievements();
 }
 function startGame(){
- score=0;level=1;combo=0;maxCombo=0;time=60;correctCount=0;playing=true;paused=false;
+ score=0;level=1;combo=0;maxCombo=0;time=60;correctCount=0;playing=true;paused=false;powerUp=null;
  difficulty = $('#difficulty').value;
  $('#startBtn').textContent='Ulangi Game ↻';$('#pauseBtn').disabled=false;$('#pauseBtn').textContent='⏸ Jeda';
  randomTarget();update();clearInterval(timerInt);
@@ -56,6 +56,9 @@ function startGame(){
 function endGame(){
  playing=false;clearInterval(timerInt);$('#pauseBtn').disabled=true;
  if(score>best){best=score;localStorage.setItem('eatstimeBest',best);$('#bestScore').textContent=best}
+ scoreHistory.unshift({score,combo:maxCombo,date:new Date().toLocaleDateString('id-ID')});
+ scoreHistory = scoreHistory.slice(0,5);
+ localStorage.setItem('eatstimeHistory', JSON.stringify(scoreHistory));
  $('#finalScore').textContent=score;
  let title=score>=1500?'Sushi Sensei! 🏆':score>=700?'Cepat juga! 🔥':'Nice try, Sushi Rookie!';
  $('#resultTitle').textContent=title;
@@ -63,6 +66,7 @@ function endGame(){
  $('#resultIcon').textContent=score>=1500?'🏆':score>=700?'🍣':'🥢';
  $('#resultModal').classList.add('show');
  checkAchievements();
+ renderHistory();
 }
 function clickSushi(name){
  if(!playing||paused)return;
@@ -71,9 +75,17 @@ function clickSushi(name){
    correctCount++;
    let gain=target.points+combo*10;
    if(difficulty==='hard') gain = Math.floor(gain*1.2);
+   if(powerUp==='double') gain *= 2;
    score+=gain;
    time=Math.min(60,time+(difficulty==='easy'?3:2));
    playSound('correct');
+   // Chance for power-up
+   if(combo>=5 && Math.random()<0.3 && !powerUp){
+     powerUp = Math.random()<0.5 ? 'double' : 'time';
+     toast(powerUp==='double' ? '🔥 DOUBLE POINTS!' : '⏱️ +5 detik!');
+     if(powerUp==='time') time = Math.min(60, time+5);
+     setTimeout(()=>{powerUp=null}, 5000);
+   }
    if(combo%5===0){level++;time=Math.min(60,time+3);playSound('level');toast(`LEVEL ${level}! Kombo panas 🔥`)} else toast(`Benar! +${gain} poin`);
    if(!found.includes(name)){found.push(name);localStorage.setItem('eatstimeFound',JSON.stringify(found));renderCollection()}
    randomTarget();
@@ -86,6 +98,13 @@ function clickSushi(name){
    if(time<=0)endGame(); else renderBoard();
  }
  update();
+}
+
+function renderHistory(){
+  const el = $('#scoreHistory');
+  if(!el) return;
+  if(!scoreHistory.length){ el.innerHTML = '<small>Belum ada riwayat</small>'; return; }
+  el.innerHTML = scoreHistory.map((h,i)=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0"><span>${i+1}. ${h.score} pts</span><small>x${h.combo}</small></div>`).join('');
 }
 
 function renderAchievements(){
@@ -121,4 +140,13 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('#'+b.datas
 document.querySelector('.modal-start').onclick=()=>{$('#howModal').classList.remove('show');startGame()};
 $('#soundBtn').onclick=()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';toast(soundOn?'Suara aktif':'Suara nonaktif')};
 function toast(m){let t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),1700)}
-$('#bestScore').textContent=best;renderCollection();update();renderAchievements();
+// Keyboard support (1-6 for sushi positions)
+document.addEventListener('keydown', e => {
+  if(!playing || paused) return;
+  const num = parseInt(e.key);
+  if(num >= 1 && num <= 6){
+    const buttons = document.querySelectorAll('.sushi-button');
+    if(buttons[num-1]) buttons[num-1].click();
+  }
+  if(e.key === ' ') { e.preventDefault(); $('#pauseBtn').click(); }
+});
