@@ -1,29 +1,28 @@
-# eatstime — Sushi Rush 🍣
+# eatstime — Sushi Rush 🍣 (Enhanced)
 
 Game web bertema sushi berbahasa Indonesia dengan desain modern minimalis.
+Versi ini sudah ditambahkan fitur kreatif & inovatif + foto sushi asli (bukan dummy/emoji saja).
 
-## Fitur
-- Game Sushi Rush
+## Fitur Baru
+- Foto sushi nyata (Unsplash, free to use)
+- Sushi Rare / Golden & Starry dengan poin lebih besar
+- Sistem Power-up: Time Freeze & Score x2
+- Combo & Level yang lebih rewarding
+- Achievement tambahan
+- Visual lebih bagus di conveyor
+
+## Fitur Lama
 - Sistem skor, kombo, level, dan timer
 - Misi harian
-- Koleksi sushi yang dapat ditemukan
-- Rekor pribadi menggunakan localStorage
-- Pause game
-- Cara bermain
-- Random sushi order
-- Responsive & fluid
-- Tidak membutuhkan backend
-- Siap deploy ke GitHub Pages
+- Koleksi sushi
+- Rekor pribadi (localStorage)
+- Pause, cara bermain, share score
+- Responsive
 
-## Struktur
-- index.html
-- style.css
-- script.js
-
-## Deploy ke GitHub Pages
-1. Extract ZIP.
+## Cara Deploy
+1. Extract ZIP ini.
 2. Upload semua file ke repository GitHub.
-3. Masuk ke Settings > Pages.
-4. Pilih Deploy from a branch.
-5. Pilih branch main dan folder /(root).
-6. Simpan, lalu tunggu link GitHub Pages aktif.
+3. Settings > Pages > Deploy from branch main / root.
+4. Tunggu link aktif.
+
+Gambar sushi diambil dari Unsplash (free license).

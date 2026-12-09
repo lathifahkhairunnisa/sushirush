@@ -6,3 +6,11 @@
 .power-active{animation:pulse 0.5s infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 
+
+.sushi-img{width:72px;height:72px;object-fit:cover;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.target-sushi .sushi-img{width:90px;height:90px;border-radius:16px}
+.sushi-button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 8px;min-height:140px;cursor:pointer}
+.sushi-button small{font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.2}
+.sushi-card.rare{border:2px solid gold;background:linear-gradient(145deg,#fff9e6,#fff)}
+.emoji-fallback{font-size:48px}
+
